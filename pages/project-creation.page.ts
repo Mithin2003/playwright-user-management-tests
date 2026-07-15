@@ -82,8 +82,6 @@ await this.page.getByTestId("button-next").click();
 
     await this.page.getByTestId("text-field-floorName-0").fill(floorName);
     await this.page.getByTestId("text-field-carpetArea-0").fill(carpetArea);
-
-    await this.page.getByTestId("button-next").click();
   }
 
   async createProject() {
@@ -92,12 +90,79 @@ await this.page.getByTestId("button-next").click();
   }
 
   async verifyProjectCreatedSuccessfully() {
-    await expect(
-      this.page.locator('//*[text()="Project Created Successfully"]')
-    ).toBeVisible();
-    // await this.page.getByTestId("button-viewProject").click();
-    //  await this.page.waitForTimeout(5000);
-    //  await expect(this.page.getByTestId("button-editDetails")).toBeVisible();
+  await expect(
+    this.page.locator('//*[text()="Project Created Successfully"]')
+  ).toBeVisible();
 
+  await expect(this.page.getByTestId("button-viewProject")).toBeVisible();
+  await this.page.getByTestId("button-viewProject").click();
+
+  await expect(this.page.getByTestId("button-editDetails")).toBeVisible();
+} 
+
+async openEditDetails() {
+  await expect(this.page.getByTestId("button-editDetails")).toBeVisible();
+  await this.page.getByTestId("button-editDetails").click();
+}
+
+async updateLocation(location: string) {
+  await expect(this.page.getByTestId("text-field-location")).toBeVisible();
+
+  await this.page.getByTestId("text-field-location").fill(location);
+
+  await this.page.waitForTimeout(2000);
+
+  await this.page.keyboard.press("ArrowDown");
+  await this.page.keyboard.press("Enter");
+}
+
+async saveUpdatedDetails() {
+  await expect(this.page.getByTestId("button-saveChanges")).toBeVisible();
+  await this.page.getByTestId("button-saveChanges").click();
+}
+
+async verifyUpdatedLocation(location: string) {
+  await this.openSiteDetailsTab();
+
+  await expect(
+    this.page.getByText(location, { exact: false })
+  ).toBeVisible();
+}
+
+  async openProjectDetailsTab() {
+    await this.page.getByTestId("tab-projectDetails").click();
+  }
+
+  async openSiteDetailsTab() {
+    await this.page.getByTestId("tab-siteDetails").click();
+  }
+
+  async verifyBasicDetails(
+    projectName: string,
+    clientAccount: string,
+    constructionType: string,
+    siteType: string,
+    projectType: string
+  ) {
+    await this.openProjectDetailsTab();
+
+    await expect(this.page.locator('#content-wrapper').getByTestId('label-projectName')).toBeVisible();
+    await expect(this.page.getByText(clientAccount, { exact: true })).toBeVisible();
+    await expect(this.page.getByText(constructionType, { exact: true })).toBeVisible();
+    await expect(this.page.getByText(siteType, { exact: true })).toBeVisible();
+    await expect(this.page.getByText(projectType, { exact: true })).toBeVisible();
+  }
+
+  async verifySiteDetails(siteAddress: string, carpetArea: string) {
+    await this.openSiteDetailsTab();
+
+    await expect(
+      this.page.getByText(siteAddress, { exact: false })
+    ).toBeVisible();
+
+    await expect(
+      this.page.getByText(`Total Carpet Area: ${carpetArea} sqft`, { exact: false })
+    ).toBeVisible();
   }
 }
+        

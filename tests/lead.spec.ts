@@ -3,8 +3,8 @@ import { TypeOfInd, LeadSource      } from '../enums/proj-creation.enum';
 import { Dropdown } from '../enums/dropdown.enum';
 import { BasePage } from '../base/base.page';
 const LOGIN_SESSION = 'login-session.json';
-const LEAD_NAME = 'Mithin-jun19';
-const LEAD_EMAIL = 'testingtm@gmail.com';
+const LEAD_NAME = 'Mithin-jul09';
+const LEAD_EMAIL = 'testingtm07@gmail.com';
 
 test.use({ storageState: LOGIN_SESSION });
 
@@ -44,7 +44,7 @@ await page.getByTestId('input-leadName').nth(1).fill('20');
 await page.getByTestId('input-leadName').nth(2).fill(LEAD_EMAIL);
 await page.getByTestId('button-save').click();
 await page.waitForTimeout(10000);
-await page.getByTestId('label-link-leadName-Mithin-jun19').isVisible();
+await page.getByTestId('label-link-leadName-Mithin-jul09').isVisible();
  });
 
 // call testdata method and get dat

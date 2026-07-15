@@ -1,5 +1,6 @@
 import { expect, Locator, Page } from '@playwright/test'
-import { TextField ,textArea} from '../enums/text-field.enum';
+import { TextField } from '../enums/text-field.enum';
+// import {userTextfield} from '../enums/text-field.enum';
 
 /**
  * TextFieldComponent class provides methods to interact with text field elements in Playwright tests.
@@ -10,5 +11,7 @@ export class LabelComponent {
   readonly getLabel = (labelName: string    ): Locator => {
     return this.page.getByTestId(`label-${labelName}`);
   }
-
+readonly getuserLabel = (labelName: string    ): Locator => {
+    return this.page.getByTestId(`label-${labelName}`);
+  }
  };

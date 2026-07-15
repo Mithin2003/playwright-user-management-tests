@@ -6,7 +6,7 @@ import { DropdownComponent } from "../components/dropdown.component";
 import { LabelComponent } from "../components/label.component";
 import { TextFieldComponent } from "../components/text-field.component";
 import { Dropdown } from "../enums/dropdown.enum";
-
+import { TextField } from "../enums/text-field.enum";
 export interface Comments {
   commentText: string;
   replies: Replies[];

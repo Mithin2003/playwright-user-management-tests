@@ -1,99 +1,94 @@
-    import { expect, test } from "@playwright/test";
-    import { faker } from "@faker-js/faker";
-    import { DropdownOptions } from "../enums/proj-creation.enum";
-    import { ProjectCreationPage } from "../pages/project-creation.page";
-    import { ProjectDetailsPage } from "../pages/project-details.page";
+import { expect, test } from "@playwright/test";
+import { DropdownOptions } from "../enums/proj-creation.enum";
+import { ProjectCreationPage } from "../pages/project-creation.page";
+import { generateProjectData } from "../test-data/project-testdata";
+const LOGIN_SESSION = "login-session.json";
 
-    const LOGIN_SESSION = "login-session.json";
-    const LEAD_NAME = "mithinjun-22";
-    const ACCOUNT_NAME = faker.name.fullName();
-    const POCEMAIL = faker.internet.email();
-    const POC_FIRSTNAME = faker.name.firstName();
-    const POC_LASTNAME = faker.name.lastName();
-    const POC_DESIGNATION = "testing";
-    const POC_PHONENO = faker.phone.number("+91##########");
-    const INDIAN_LOCATIONS = [
-    "Hyderabad, Telangana, India",
-    "Bengaluru, Karnataka, India",
-    "Mumbai, Maharashtra, India",
-    "Pune, Maharashtra, India",
-    "Chennai, Tamil Nadu, India",
-    ];
 
-    const PROJECT_LOCATION =
-    INDIAN_LOCATIONS[Math.floor(Math.random() * INDIAN_LOCATIONS.length)];
 
-    const FLOOR_NAME = "f1";
-    const CARPET_AREA = "20";
-    const CONSTRUCTION_TYPE = DropdownOptions.ConstructionType.CORPORATE_OFFICE_1;
-    const SITE_TYPE = DropdownOptions.Sitetype.FURNISHED;
-    const PROJECT_TYPE = "Build (B)";
 
-    test.use({ storageState: LOGIN_SESSION });
+test.use({ storageState: LOGIN_SESSION });
 
-    test("create new project", async ({ page }) => {
-    const projectCreationPage = new ProjectCreationPage(page);
-    const projectDetailsPage = new ProjectDetailsPage(page);
+test("create new project", async ({ page }) => {
+  const projectCreationPage = new ProjectCreationPage(page);
+  const projectData = generateProjectData();
+  const updatedData = generateProjectData({
+   projectLocation: "pune, Maharashtra, India",
+});
 
-    await page.goto("https://vizdom-dev.flipspaces.app");
+  await page.goto("https://vizdom-dev.flipspaces.app");
 
-    await expect(page.locator('//*[text()="Approvals"]')).toBeVisible();
+  await expect(page.locator('//*[text()="Approvals"]')).toBeVisible();
 
-    await page.getByTestId("button-createNewProject").click();
+  await page.getByTestId("button-createNewProject").click();
 
-    await page.getByTestId("dropdown-country").click();
-    await page.getByRole("option", { name: "IN" }).click();
+  await page.getByTestId("dropdown-country").click();
+  await page.getByRole("option", { name: "IN" }).click();
 
-    await page.getByTestId("dropdown-lead").click();
-    await page.getByTestId("dropdown-lead").fill(LEAD_NAME);
-    await page.getByTestId('option-leadName-mithinjun-22').click();
+  await page.getByTestId("dropdown-lead").click();
+  await page.getByTestId("dropdown-lead").fill(projectData.leadName);
+  await page.getByTestId(`option-leadName-${projectData.leadName}`).click();
 
-    // await page.getByTestId("button-add").click();
+  await projectCreationPage.enterAccountName(projectData.accountName);
 
-    await projectCreationPage.enterAccountName(ACCOUNT_NAME);
-    await projectCreationPage.enterClientDetails(
-        POCEMAIL,
-        POC_FIRSTNAME,
-        POC_LASTNAME,
-        POC_DESIGNATION,
-        POC_PHONENO,
-        DropdownOptions.TypeOfInd.TECHNOLOGY,
-        DropdownOptions.LeadSource.ONLINE,
-        DropdownOptions.ClientType.PRIVATE_LIMITED_COMPANY,
-        DropdownOptions.ClientClass.c1
-    );
+  await projectCreationPage.enterClientDetails(
+    projectData.pocEmail,
+    projectData.pocFirstName,
+    projectData.pocLastName,
+    projectData.pocDesignation,
+    projectData.pocPhoneNo,
+    DropdownOptions.TypeOfInd.TECHNOLOGY,
+    DropdownOptions.LeadSource.ONLINE,
+    DropdownOptions.ClientType.PRIVATE_LIMITED_COMPANY,
+    DropdownOptions.ClientClass.c1
+  );
 
-    await projectCreationPage.selectProjectType(
-        CONSTRUCTION_TYPE,
-        SITE_TYPE
-    );
+  await projectCreationPage.selectProjectType(
+    projectData.constructionType,
+    projectData.siteType
+  );
 
-    await projectCreationPage.enterLocation(PROJECT_LOCATION);
+  await projectCreationPage.enterLocation(projectData.projectLocation);
 
-    await projectCreationPage.enterContactPerson(
-        POCEMAIL,
-        POC_FIRSTNAME,
-        POC_LASTNAME,
-        POC_DESIGNATION,
-        POC_PHONENO
-    );
+  await projectCreationPage.enterContactPerson(
+    projectData.pocEmail,
+    projectData.pocFirstName,
+    projectData.pocLastName,
+    projectData.pocDesignation,
+    projectData.pocPhoneNo
+  );
 
-    await projectCreationPage.enterFloorDetails(FLOOR_NAME, CARPET_AREA);
+  await projectCreationPage.enterFloorDetails(
+    projectData.floorName,
+    projectData.carpetArea
+  );
 
-    await projectCreationPage.createProject();
+  await projectCreationPage.createProject();
 
-    await projectCreationPage.verifyProjectCreatedSuccessfully();
+  await projectCreationPage.verifyProjectCreatedSuccessfully();
 
-   await projectDetailsPage.verifyBasicDetails(
-  LEAD_NAME,
-  ACCOUNT_NAME,
-  CONSTRUCTION_TYPE,
-  SITE_TYPE,
-  PROJECT_TYPE
+  await projectCreationPage.verifyBasicDetails(
+    projectData.leadName,
+    projectData.accountName,
+    projectData.constructionType,
+    projectData.siteType,
+    projectData.projectType
+  );
+
+  await projectCreationPage.verifySiteDetails(
+    projectData.projectLocation,
+    projectData.carpetArea
+  );
+
+await projectCreationPage.openEditDetails();
+
+await projectCreationPage.updateLocation(updatedData.projectLocation);
+
+await projectCreationPage.saveUpdatedDetails();
+
+await projectCreationPage.verifyUpdatedLocation(
+  updatedData.projectLocation
 );
+});
 
-await projectDetailsPage.verifySiteDetails(
-  PROJECT_LOCATION,
-  CARPET_AREA
-);
-    });
+

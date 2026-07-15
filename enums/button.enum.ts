@@ -8,3 +8,10 @@ export enum Buttons {
   CREATE_PROJECT = "createProject",
   ADD_MORE = "addMore",
 }
+
+
+export enum UserButtons{
+  ADD_NEW_USER = "addNewUser",
+  SAVE = "save",
+  CANCEL = "cancel",
+}
