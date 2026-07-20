@@ -11,65 +11,59 @@
 //   phoneNumber: faker.phone.number("+91##########"),
 // };
 
-export default class vizdomuserTestData{
-  UserData(
-    {
+export default class VizdomuserTestData{
+  UserData({
+    count,
+    flagOverrides = {},
+    overrides = [],
+    exclusion = [],
+  }: {
+    count: Count;
+    flagOverrides?: Partial<Flag>;
+    overrides?: string[];
+    exclusion?: string[];
+  }): NewUserData[] {
+    return this.generateUserData({
       count,
       flagOverrides,
       overrides,
       exclusion,
-    }: {
-      count: Count;
-      flagOverrides: Partial<PermissionFlag>;
-      overrides?: string[];
-      exclusion?: string[];
-    }
-  ): NewUserData[] {
-    return this.generateUserData({
-      count,      
-      flagoverrides: flagOverrides,
-      overrides,
-      exclusion,
     });
   }
+
   generateUserData({
     count,
-    flagoverrides = {},
-    exclusion = [],
-    overrides = [],
-    
-  }:{
-    count : Count;
-    flagoverrides : Partial<PermissionFlag>;
+    flagOverrides = {},
+  }: {
+    count: Count;
+    flagOverrides?: Partial<Flag>;
     overrides?: string[];
-    exclusion ?: string[];
+    exclusion?: string[];
+  }): NewUserData[] {
+    const basicDetails: BasicDetails = {
+      emailAddress: faker.internet.email().toLowerCase(),
+      firstName: faker.name.firstName(),
+      lastName: faker.name.lastName(),
+      employeeId: faker.random.alphaNumeric(4),
+      userType: UserType.EMPLOYEE,
+      phoneNumber: faker.phone.number(),
+    };
 
-  }): NewUserData[]{
-    const basicDetails: BasicDetails = 
-    {
-      emailAddress : faker.internet.email().toLowerCase(),
-      firstName : faker.name.firstName(),
-      lastName : faker.name.lastName(),
-      employeeId : faker.random.alphaNumeric(4),
-      userType : UserType.EMPLOYEE,
-      phoneNumber : faker.phone.number(),
-    }
+    const organisationInfo: OrganisationDetails = {
+      OrgRole: OrgRole.FINANCE,
+      Bu: BU.NORTH,
+      employeeBand: EmployeeBand.F1,
+      department: Department.FINANCE,
+      accessibleSbus: this.generateSBUDetails(flagOverrides.accessibleSbu ?? {}),
+      defaultCountry: DefaultCountry.IN,
+      accessToCountries: this.generateCountryDetails(
+        flagOverrides.accessibleCountry ?? {},
+      ),
+    };
 
-    const organisationInfo :OrganisationDetails = 
-    {
-     OrgRole : OrgRole.FINANCE,
-     Bu : BU.NORTH,
-     employeeBand : EmployeeBand.F1,
-     department : Department.FINANCE,
-     accessibleSbus : Accessible_SBUs.CENTRAL,
-     defaultCountry : DefaultCountry.IN,
-     accessToCountries : AccessToCountries.US,
-    }
-
-    const permissionInfo : PermissionDetails =
-    {
-      permissionChecks : [],
-    }
+    const permissionInfo = this.generatePermissionDetails(
+      flagOverrides.permissionFlg ?? {},
+    );
 
     return [
       {
@@ -80,21 +74,74 @@ export default class vizdomuserTestData{
       },
     ];
   }
-  generatePermissionDetails 
-     = (
-    permissionflag: PermissionFlag,
-  ): PermissionDetails[] => {
-    const permissionChecks = Object.entries(permissionflag)
+
+
+  // generatePermissionDetails 
+  //    = (
+  //   permissionflag: PermissionFlag,
+  // ): PermissionDetails[] => {
+  //   const permissionChecks = Object.entries(permissionflag)
+  //     .filter(([, value]) => value)
+  //     .map(([key]) => key);
+
+  //   return [
+  //     {
+  //       permissionChecks,
+  //     },
+  //   ];
+  // }
+   generatePermissionDetails(
+    permissionFlag: Partial<PermissionFlag> = {},
+  ): PermissionDetails {
+    return {
+      permissionChecks: Object.entries(permissionFlag)
+        .filter(([, value]) => value)
+        .map(([key]) => key),
+    };
+  }
+  //  generateSBUDetails 
+  //    = (
+  //   Sbu: AccessibleSbu //interface name,
+  // ): AccessibleSbu[] => {
+  //   const accessibleSbus = Object.entries(Sbu)
+  //     .filter(([, value]) => value)
+  //     .map(([key]) => key);
+
+  //   return [
+  //     {
+  //       accessibleSbus,
+  //     }
+  //   ];
+  // }
+
+  // generateCountryDetails 
+  //    = (
+  //   country: AccessibleCountries //interface name,
+  // ): AccessibleCountries[] => {
+  //   const accessiblecountry = Object.entries(country)
+  //     .filter(([, value]) => value)
+  //     .map(([key]) => key);
+
+  //   return [
+      
+  //       accessiblecountry,
+    
+  //   ];
+  // }
+    generateSBUDetails(sbu: Partial<AccessibleSbu> = {}): string[] {
+    return Object.entries(sbu)
       .filter(([, value]) => value)
       .map(([key]) => key);
-
-    return [
-      {
-        permissionChecks,
-      },
-    ];
+  }
+ generateCountryDetails(
+    country: Partial<AccessibleCountries> = {},
+  ): string[] {
+    return Object.entries(country)
+      .filter(([, value]) => value)
+      .map(([key]) => key);
   }
 }
+
 
 
 
@@ -123,17 +170,21 @@ export interface OrganisationDetails{
   Bu : BU;
   employeeBand : EmployeeBand;
   department : Department;
-  accessibleSbus : Accessible_SBUs;
+  accessibleSbus : string[];
   defaultCountry : DefaultCountry;
-  accessToCountries : AccessToCountries;
+  accessToCountries : string[];
 
 }
 
 export interface PermissionDetails{
   permissionChecks: string[],
 }
-
-export interface PermissionFlag{
+export interface Flag{
+  permissionFlg: PermissionFlag,
+  accessibleSbu: AccessibleSbu,
+  accessibleCountry: AccessibleCountries,
+}
+  export interface PermissionFlag{
  basic: boolean;
  admin: boolean;
  productManagement:boolean;
@@ -144,4 +195,27 @@ export interface PermissionFlag{
  sales:boolean;
  insights:boolean;
  others:boolean;
+}
+// sbu
+export interface AccessibleSbu{
+  West : boolean;
+  North : boolean;
+  South : boolean;
+  Central : boolean;
+  Enterprise : boolean;
+  PanUS : boolean;
+  USEastOnline : boolean;
+  USEastOffline : boolean;
+  USWest : boolean;
+}
+// country interface -- boolean
+export interface AccessibleCountries{
+  IN : boolean;
+  US : boolean;
+  CA : boolean;
+  MX : boolean;
+  AE : boolean;
+  MY : boolean;
+  PH : boolean;
+  VN : boolean;
 }

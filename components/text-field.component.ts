@@ -6,6 +6,9 @@ import { TextField } from '../enums/text-field.enum';
  * This class encapsulates common text field operations and element locators.
  */
 export class TextFieldComponent {
+  getDropdown(BU: any) {
+    throw new Error("Method not implemented.");
+  }
   constructor(readonly page: Page) {}
   readonly getTextField = (textFieldName: TextField): Locator => {
     return this.page.getByTestId(`text-field-${textFieldName}`);

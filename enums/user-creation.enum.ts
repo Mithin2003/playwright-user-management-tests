@@ -1,3 +1,4 @@
+
 export enum UserType{
     EMPLOYEE = 'EMPLOYEE',
     CLIENT = 'CLIENT',
@@ -219,3 +220,25 @@ export interface PermissionDetails {
     projectManagement: PermissionProjectManagement;
     others: PermissionDetailsOthers;
 }
+
+export const UserCreation = {
+  UserType,
+  OrgRole,
+  BU,
+  EmployeeBand,
+  Department,
+  Accessible_SBUs,
+  DefaultCountry,
+  AccessToCountries,
+
+  PermissionDetailsBasic,
+  PermissionDetailsAdmin,
+  PermissionDetailsProductManagement,
+  PermissionVendorManagement,
+  PermissionProjectManagement,
+  PermissionDetailsOperations,
+  PermissionDetailsFinance,
+  PermissionSales,
+  PermissionDetailsInsights,
+  PermissionDetailsOthers,
+};
